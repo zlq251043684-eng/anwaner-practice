@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#061822">
+<meta name="author" content="泽岚">
+<meta name="description" content="作者 泽岚 · 安婉儿 3D 机制练习场。手机横握就能练，支持电脑键鼠、手机轮盘和轻功。">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="安婉儿">
+<title>安婉儿 · 公网节流版 | 作者 泽岚</title>
+<link rel="manifest" href="./app.webmanifest">
+<link rel="apple-touch-icon" href="./moon.png">
+<link rel="icon" type="image/png" href="./moon.png">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none;background:#061822;color:#f4e3bd}
+body{position:fixed;inset:0;width:100%;height:100vh;height:100dvh;
+ padding:env(safe-area-inset-top,0) env(safe-area-inset-right,0) env(safe-area-inset-bottom,0) env(safe-area-inset-left,0)}
+#stage{position:relative;width:100%;height:100%;overflow:hidden;background:#061822}
+#practiceView{border:0;display:block;position:absolute;left:0;top:0;width:100%;height:100%;transform-origin:0 0;--turn:0}
+/* On iOS, orientation changes can precede the window resize event by several
+   frames. Size the scene in the same layout pass as the available safe area. */
+@supports (container-type:size) and (width:1cqw){
+ #stage{container-type:size}
+ @container (aspect-ratio < 1/1){
+  #practiceView[data-layout=left],#practiceView[data-layout=right]{width:100cqh;height:100cqw}
+  #practiceView[data-layout=left]{transform:translateX(100cqw) rotate(90deg);--turn:90}
+  #practiceView[data-layout=right]{transform:translateY(100cqh) rotate(-90deg);--turn:-90}
+ }
+}
+#loading{position:absolute;inset:0;display:grid;place-content:center;text-align:center;pointer-events:none;
+ background:radial-gradient(ellipse,#12394a,#061822 70%);font:15px/2 system-ui,sans-serif;color:#a2d7d2}
+#loading[hidden]{display:none}
+#loading strong{font:bold 30px/1.55 SimSun,serif;letter-spacing:5px;color:#ffe0a9}
+#loading small{font-size:14px;color:#ecdbba}
+</style>
+</head>
+<body>
+<main id="stage">
+ <iframe id="practiceView" title="安婉儿 3D 机制练习场" allow="fullscreen; autoplay" allowfullscreen></iframe>
+ <div id="loading" role="status"><strong>安婉儿</strong><small>作者 泽岚</small><span>正在载入练习场…</span></div>
+</main>
+<noscript>请开启浏览器的 JavaScript 后再进入练习场。</noscript>
+
+<script>async function openPractice(assets,initialize){const worker=navigator.serviceWorker;if(worker&&window.isSecureContext)try{const setup=worker.register("./sw.js",{scope:"./"});if(worker.controller)setup.catch(()=>{});else{const control=setup.then(()=>new Promise(resolve=>{worker.controller?resolve():worker.addEventListener("controllerchange",resolve,{once:!0})}));await Promise.race([control,new Promise(resolve=>setTimeout(resolve,420))])}}catch{}for(const url of assets.slice(1)){const link=document.createElement("link");link.rel="preload",link.as=url.endsWith(".js")?"script":"image",link.href=url,document.head.append(link)}const scene=document.createElement("script");scene.src=assets[0],scene.onload=scene.onerror=initialize,document.head.append(scene)}openPractice(["assets/scene.3ab2932a8c648d6e.js","assets/three.6bfd335135466a99.js","assets/practice.4ed13e8155bd6a52.js","assets/hero.c55534c373139db9.webp","assets/lake.7cde3fd6d7f6a8d7.webp","assets/faces.b7747275065b886a.webp"],()=>{(()=>{const el=id=>document.getElementById(id),stage=el("stage"),view=el("practiceView"),ios=/iPhone|iPod|iPad/.test(navigator.userAgent)||navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1,touch=matchMedia("(pointer:coarse)").matches||ios||navigator.userAgentData?.mobile===!0||navigator.maxTouchPoints>0&&!matchMedia("(any-pointer:fine)").matches,installed=matchMedia("(display-mode:standalone)").matches||navigator.standalone===!0,key="aw-practice.display.v1",stored=()=>{try{return localStorage.getItem(key)}catch{return null}},phone=touch&&Math.min(innerWidth,innerHeight)<=600,choice=stored();let mode=touch&&["left","right","system"].includes(choice)?choice:phone?"left":"system",attempted=!1,lockHeld=!1,error="",panel,turn=0;const full=()=>!!(document.fullscreenElement||document.webkitFullscreenElement),root=document.documentElement,request=root.requestFullscreen||root.webkitRequestFullscreen,leave=document.exitFullscreen||document.webkitExitFullscreen,canFull=!!(request&&leave&&(document.fullscreenEnabled??document.webkitFullscreenEnabled)),containerLayout=CSS.supports("container-type","size")&&CSS.supports("width","1cqw");function fit(){view.dataset.layout!==mode&&(view.dataset.layout=mode);const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;const angle=w<h&&mode!=="system"?mode==="left"?90:-90:0;turn!==angle&&panel&&(view.contentWindow.releaseAim(),view.contentWindow.stopMoving()),turn=angle,panel&&view.contentDocument.documentElement.classList.toggle("turned",turn!==0),containerLayout||(view.style.width=(turn?h:w)+"px",view.style.height=(turn?w:h)+"px",view.style.transform=turn===90?"translateX("+w+"px) rotate(90deg)":turn===-90?"translateY("+h+"px) rotate(-90deg)":"none",view.style.setProperty("--turn",turn)),!panel&&turn&&(el("loading").querySelector("span").textContent=turn===90?"请横握手机，听筒朝左":"请横握手机，听筒朝右")}const dynamicHeight=CSS.supports("height","100dvh");function resize(){if(!dynamicHeight){const v=window.visualViewport;document.body.style.height=Math.round(v&&Math.abs(v.scale-1)<.01?v.height:innerHeight)+"px"}fit()}const child=id=>view.contentDocument.getElementById(id);function syncPanel(){if(!panel)return;const button=child("nativeScreen");for(const b of panel.querySelectorAll("[data-layout]"))b.setAttribute("aria-pressed",String(b.dataset.layout===mode));button.hidden=!canFull||installed,button.querySelector("span").textContent=full()?"退出全屏":"进入全屏",child("screenTip").textContent=error||(installed||full()?"":ios&&!canFull?"想隐藏工具栏，用 Safari 打开，点分享 → 添加到主屏幕，开启「作为网页 App 打开」，再从主屏幕进入。":canFull?"":"当前浏览器会保留工具栏，横握手机即可练习。")}function unlock(){if(lockHeld){try{screen.orientation.unlock()}catch{}lockHeld=!1}}async function toggleFull(){attempted=!0,error="";try{if(full())unlock(),await leave.call(document);else if(canFull&&(await request.call(root),full()&&mode!=="system"&&screen.orientation?.lock))try{await screen.orientation.lock("landscape"),lockHeld=!0,(!full()||mode==="system")&&unlock()}catch{}}catch{error=full()?"请用系统返回键退出全屏。":"当前浏览器未允许全屏，仍可直接横握练习。"}resize(),syncPanel()}function init(){const doc=view.contentDocument;if(!child("screenPanel"))return;if(!doc.documentElement.hasAttribute("data-practice-ready")){el("loading").querySelector("span").textContent="3D 场地未能启动，请用 Safari 或系统浏览器打开。";return}panel=child("screenPanel");for(const k of["safeTop","safeBottom","sideL","sideR"])doc.body.style.setProperty("--"+k,"0px");const button=child("full");if(touch){button.hidden=!1,button.classList.add("screenOptions"),button.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M6 10v4M9 2h7l-2-2M15 22H8l2 2"/></svg><span>屏幕</span>',button.title="屏幕与方向",button.setAttribute("aria-label",button.title),button.setAttribute("aria-haspopup","dialog"),button.setAttribute("aria-controls",panel.id),button.onclick=()=>{view.contentWindow.suspend(),syncPanel(),panel.showModal()};for(const b of panel.querySelectorAll("[data-layout]"))b.onclick=()=>{mode=b.dataset.layout;try{localStorage.setItem(key,mode)}catch{}mode==="system"&&unlock(),panel.close(),fit(),syncPanel()};child("nativeScreen").onclick=()=>{panel.close(),toggleFull()};for(const id of["touchPlay","start","watch","tryNow","filmTry","tryAgain","repeatDemo"])child(id).addEventListener("click",()=>{phone&&canFull&&!installed&&!attempted&&mode!=="system"&&!full()&&view.contentWindow.practiceRunning()&&toggleFull()});syncPanel()}else button.hidden=!canFull,button.onclick=toggleFull;el("loading").hidden=!0,resize(),document.hasFocus()&&view.focus()}window.addEventListener("resize",resize),window.visualViewport?.addEventListener("resize",resize),window.addEventListener("pageshow",resize),new ResizeObserver(fit).observe(stage);for(const event of["fullscreenchange","webkitfullscreenchange"])document.addEventListener(event,()=>{full()||unlock(),resize(),syncPanel()});if(resize(),view.addEventListener("load",init),!window.awScene){el("loading").querySelector("span").textContent="练习场加载失败，请检查网络后刷新页面。";return}view.srcdoc=window.awScene,delete window.awScene})()});
+</script>
+</body>
+</html>

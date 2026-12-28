@@ -1,0 +1,12 @@
+{
+  "name": "安婉儿 · 横屏练习场",
+  "short_name": "安婉儿",
+  "lang": "zh-CN",
+  "id": "./",
+  "scope": "./",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#061822",
+  "theme_color": "#061822",
+  "icons": [{"src": "./moon.png", "sizes": "512x512", "type": "image/png"}]
+}
